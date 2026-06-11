@@ -468,7 +468,43 @@ void Visualizer::pubOdometry(
       path.header = odometry.header;
       path.header.frame_id = "vodom";
       path.poses.push_back(pose_stamped);
+      pub_path->publish(path);
     }
+  }
+}
+
+void Visualizer::publishImages(
+  const std::vector<cv::Mat> & images,
+  const int64_t timestamp_nanoseconds)
+{
+  if (images.empty() || img_pub_nth_ == 0) {
+    return;
+  }
+  img_pub_counter_++;
+  if (img_pub_counter_ % img_pub_nth_ != 0) {
+    return;
+  }
+
+  const auto stamp = tf2_ros::toMsg(tf2::timeFromSec(timestamp_nanoseconds * 1e-9));
+  for (size_t i = 0; i < images.size() && i < pub_images_.size(); ++i) {
+    if (images[i].empty()) {
+      continue;
+    }
+    cv::Mat img = images[i];
+    for (size_t level = 0; level < img_pub_level_; ++level) {
+      cv::Mat down;
+      cv::pyrDown(img, down);
+      img = down;
+    }
+    std::string encoding = sensor_msgs::image_encodings::MONO8;
+    if (img.channels() == 3) {
+      encoding = sensor_msgs::image_encodings::BGR8;
+    }
+    sensor_msgs::msg::Image::SharedPtr msg =
+      cv_bridge::CvImage(std_msgs::msg::Header(), encoding, img).toImageMsg();
+    msg->header.stamp = stamp;
+    msg->header.frame_id = "cam" + std::to_string(i);
+    pub_images_.at(i)->publish(*msg);
   }
 }
 

@@ -56,7 +56,7 @@ cmake .. -DAPP_TYPE=ros2 -DMIVINS_ENABLE_CUDA=OFF
 
 ```
 cd ~/mivins/mivins_ros2/
-colcon build --merge-install
+colcon build --packages-up-to vins --merge-install
 ```
 
 ## 3. RUN

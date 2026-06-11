@@ -257,6 +257,7 @@ void MivinsProcess::publishResults(
               last_cam_poses[0][2] << " ]");
         }
         visualizer_->pubOdometry(last_cam_poses, timestamp_nanoseconds);
+        visualizer_->publishImages(images, timestamp_nanoseconds);
         double time_stamp = static_cast<double>(timestamp_nanoseconds * 1e-9);
         Eigen::Affine3d trans_vodom_baselink;
 

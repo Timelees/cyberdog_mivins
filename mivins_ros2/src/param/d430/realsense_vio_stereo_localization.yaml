@@ -24,7 +24,7 @@ pipeline: 2
 max_fts: 180
 max_map_fts: 300
 # max_fts: 220
-max_n_kfs: 22
+max_n_kfs: 30
 quality_min_fts: 60
 
 # Initial rotation
@@ -87,7 +87,7 @@ img_align_min_level: 2
 
 # Reprojection
 use_async_reprojectors: False # For stereo, change it to True for multithreading.
-reprojector_max_n_kfs: 5 # Local map size. Larger is computationally more intensive. More reduces drift.
+reprojector_max_n_kfs: 10 # Local map size. Larger is computationally more intensive. More reduces drift.
 scan_epi_unit_sphere: False # for wide angle lens, set it to True.
 reproject_unconverged_seeds: True
 max_unconverged_seeds_ratio: 0.2
@@ -141,14 +141,14 @@ zero_motion_sigma: 0.1
 
 # Odometry
 use_odom: True
-use_loose_couple: False
+use_loose_couple: True
 
 # IMU
 # Normally the prior should be 0 if not using IMU.
 use_imu: True
-poseoptim_prior_lambda: 0.0 # Gyroscope prior in pose optimization
-img_align_prior_lambda_rot: 0.0 # Gyroscope prior in sparse image alignment
-img_align_prior_lambda_trans: 0.0 # Constant velocity assumption prior in sparse image alignment
+poseoptim_prior_lambda: 0.05 # Gyroscope prior in pose optimization
+img_align_prior_lambda_rot: 0.02 # Gyroscope prior in sparse image alignment
+img_align_prior_lambda_trans: 0.02 # Constant velocity assumption prior in sparse image alignment
 
 backend_type: ceres
 max_depth: -1           # the max depth for backend optimization
@@ -178,8 +178,8 @@ adj_pose_num: 300
 opt_pose_num: 100
 adj_z_n: 30
 
-use_processed_odom:  False
-use_constraint_odom: False
+use_processed_odom:  True
+use_constraint_odom: True
 
 ###################################
 ##### Vins Backend parameters #####
@@ -188,11 +188,11 @@ use_constraint_odom: False
 debug: False            # debug model
 backend_opt: True       # use backend optimize or not
 multiple_thread: False  # multiple thread support
-backend_with_imu: False # use imu or not in backend
-backend_with_odom: False # use odom or not in backend
+backend_with_imu: True # use imu or not in backend
+backend_with_odom: True # use odom or not in backend
 
-get_motion_prior_with_imu: False
-get_motion_prior_with_odom: False
+get_motion_prior_with_imu: True
+get_motion_prior_with_odom: True
 
 estimate_cam_td: False
 estimate_cam_extrinsic: False
@@ -206,11 +206,11 @@ estimate_odom_extrinsic: False
 
 error_type: 0           # error type: 0: unit plane error, 1: sphere plane error
 
-window_size: 6         # window size for backend
+window_size: 10         # window size for backend
 
 obs_threshold: 2        # the number of landmark observation threshold
 
 #optimization parameters
-max_solver_time: 0.04   # max solver itration time (ms), to guarantee real time
-max_num_iterations: 8   # max solver itrations, to guarantee real time
+max_solver_time: 0.06   # max solver itration time (ms), to guarantee real time
+max_num_iterations: 10   # max solver itrations, to guarantee real time
 keyframe_parallax: 10.0 # keyframe selection threshold (pixel)

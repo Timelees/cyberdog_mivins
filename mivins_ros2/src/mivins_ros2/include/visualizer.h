@@ -42,6 +42,7 @@
 #include <string>
 #include <vector>
 #include <queue>
+#include <opencv2/core/mat.hpp>
 #include "nav2_util/lifecycle_node.hpp"
 #include "lifecycle_msgs/srv/change_state.hpp"
 #include "lifecycle_msgs/srv/get_state.hpp"
@@ -85,6 +86,7 @@ public:
     size_t img_pub_level_;
     size_t img_pub_nth_;
     size_t dense_pub_nth_;
+    size_t img_pub_counter_ = 0;
     bool viz_caption_str_;
 
     rclcpp::Publisher < visualization_msgs::msg::Marker > ::SharedPtr pub_points_;
@@ -127,6 +129,9 @@ public:
 
     void pubOdometry(
       std::vector < std::vector < double >> cam_poses,
+      const int64_t timestamp_nanoseconds);
+    void publishImages(
+      const std::vector < cv::Mat > & images,
       const int64_t timestamp_nanoseconds);
     void publishCameraPoses(
       std::vector < std::vector < double >> cam_poses,
