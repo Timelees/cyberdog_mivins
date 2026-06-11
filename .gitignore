@@ -1,0 +1,3 @@
+# mivins 预编译库，不应提交
+mivins_ros2/src/mivins_core/libs/
+mivins_ros2/src/mivins_core/
