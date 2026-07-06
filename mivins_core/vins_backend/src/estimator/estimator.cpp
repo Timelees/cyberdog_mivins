@@ -1248,11 +1248,27 @@ void Estimator::optimization()
 
   if (last_marginalization_info_ && last_marginalization_info_->valid)
   {
-    // construct new marginlization_factor
-    MarginalizationFactor *marginalization_factor = 
-                  new MarginalizationFactor(last_marginalization_info_);
-    problem.AddResidualBlock(marginalization_factor, NULL,
-                 last_marginalization_parameter_blocks_);
+    bool marg_params_valid = !last_marginalization_parameter_blocks_.empty();
+    for (const double *block : last_marginalization_parameter_blocks_)
+    {
+      if (block == nullptr)
+      {
+        marg_params_valid = false;
+        break;
+      }
+    }
+    if (marg_params_valid)
+    {
+      MarginalizationFactor *marginalization_factor =
+          new MarginalizationFactor(last_marginalization_info_);
+      problem.AddResidualBlock(marginalization_factor, NULL,
+                               last_marginalization_parameter_blocks_);
+    }
+    else
+    {
+      printf("Skip marginalization factor: invalid parameter block pointer.\n");
+      last_marginalization_info_->valid = false;
+    }
   }
 
   if(use_imu_ && marg_flag_ == MargFlag::MARG_OLD && frame_count_ == WINDOW_SIZE)
@@ -1471,6 +1487,16 @@ void Estimator::marginalization()
     if(use_odom_)
     {
       addr_shift[reinterpret_cast<long>(para_OdomEx_Pose_)] = para_OdomEx_Pose_;
+    }
+
+    for (const auto &feature_id : opt_feature_ids_)
+    {
+      const auto feature_it = para_feature_map_.find(feature_id);
+      if (feature_it == para_feature_map_.end())
+        continue;
+      const size_t feature_index = feature_it->second;
+      addr_shift[reinterpret_cast<long>(para_InvDepth_[feature_index])] =
+          para_InvDepth_[feature_index];
     }
 
     std::vector<double *> parameter_blocks = marginalization_info->getParameterBlocks(addr_shift);

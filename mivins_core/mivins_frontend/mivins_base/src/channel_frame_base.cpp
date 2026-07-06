@@ -1269,6 +1269,11 @@ namespace mivins
                 if (isUnconvergedSeed(frame->type_vec_[i]))
                 {
                     unconverged_cnt++;
+                    // Unconverged seeds carry unreliable depth estimates and can
+                    // destabilize backend bundle adjustment.
+                    frame->seed_ref_vec_[i].keyframe.reset();
+                    frame->seed_ref_vec_[i].seed_id = -1;
+                    continue;
                 }
                 SeedRef &ref = frame->seed_ref_vec_[i];
 
@@ -1331,7 +1336,10 @@ namespace mivins
         VLOG(5) << "NEW KEYFRAME: Updated "
                 << update_count << " seeds to features in reference frame, "
                 << "including " << unconverged_cnt << " unconverged points.\n";
-        const double ratio = (1.0 * unconverged_cnt) / update_count;
+        const size_t seed_candidates = update_count + unconverged_cnt;
+        const double ratio = seed_candidates > 0
+                                 ? (1.0 * unconverged_cnt) / seed_candidates
+                                 : 0.0;
         if (ratio > 0.2)
         {
             LOG(WARNING) << ratio * 100 << "% updated seeds are unconverged.";

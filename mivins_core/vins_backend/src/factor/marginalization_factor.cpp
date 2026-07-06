@@ -329,7 +329,13 @@ std::vector<double *> MarginalizationInfo::getParameterBlocks(std::unordered_map
       keep_block_size.push_back(parameter_block_size[it.first]);
       keep_block_idx.push_back(parameter_block_idx[it.first]);
       keep_block_data.push_back(parameter_block_data[it.first]);
-      keep_block_addr.push_back(addr_shift[it.first]);
+      // Blocks without an explicit shift entry (e.g. inverse depth) keep
+      // their original address. Using operator[] would insert nullptr.
+      const auto shifted = addr_shift.find(it.first);
+      if (shifted != addr_shift.end())
+        keep_block_addr.push_back(shifted->second);
+      else
+        keep_block_addr.push_back(reinterpret_cast<double *>(it.first));
     }
   }
   sum_block_size = std::accumulate(std::begin(keep_block_size), std::end(keep_block_size), 0);

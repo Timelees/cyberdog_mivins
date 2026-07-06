@@ -1,0 +1,2 @@
+/usr/bin/ar qc /home/builder/cyberdog2_ws/src/cyberdog_mivins/mivins_ros2/src/mivins_core/libs/libmivins_core.a CMakeFiles/mivins_core.dir/mivins_api.cpp.o
+/usr/bin/ranlib /home/builder/cyberdog2_ws/src/cyberdog_mivins/mivins_ros2/src/mivins_core/libs/libmivins_core.a
